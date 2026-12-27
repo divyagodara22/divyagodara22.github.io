@@ -20,8 +20,8 @@ h1,h2,h3,.logo,.hin,.nm{font-family:Rozha,Georgia,serif;font-weight:400}
 #load{position:fixed;inset:0;z-index:50;background:var(--teal);color:var(--milk);display:grid;place-items:center;clip-path:circle(150% at 50% 60%)}
 #load div{text-align:center}#load b{font:400 clamp(90px,15vw,210px)/1 Rozha,serif;color:var(--gold);font-variant-numeric:tabular-nums;display:block}
 
-nav{position:fixed;inset:0 0 auto;z-index:20;height:88px;display:flex;align-items:center;justify-content:space-between;color:var(--ink);transition:color .5s,transform .6s var(--ease)}
-nav.lt{color:var(--milk)}nav.up{transform:translateY(-100%)}nav.bg{background:var(--milk);color:var(--ink)}
+nav{position:fixed;inset:0 0 auto;z-index:20;height:88px;display:flex;align-items:center;justify-content:space-between;color:var(--ink);transition:color .5s}
+nav.lt{color:var(--milk)}nav .logo,nav div{transition:color .35s}nav.d1 .logo,nav.d2 div{color:var(--ink)}nav.bg{background:var(--milk);color:var(--ink)}
 .logo{display:block}.logo svg{display:block;height:58px;width:auto}
 nav div{display:flex;gap:34px;align-items:center}nav div .od{padding:9px 22px;border-radius:99px;box-shadow:inset 0 0 0 2px currentColor}nav div .od:after{display:none}
 nav div a{font-weight:600;position:relative;padding:8px 0}
@@ -277,9 +277,9 @@ gsap.set(cps[0],{visibility:'visible'});
 tl.to('#cue',{opacity:0,duration:2},1.5);tl.set({},{},100);
 // ---- favourites, sideways
 const pn=$$('.pn'),dt=$$('.dots i');
-const dot=k=>{dt.forEach((d,i)=>d.classList.toggle('on',i===k));$('.dots').style.color=k===2?'#8a2f14':'#f4e8d3'};
+let favAt=0;const dot=k=>{dt.forEach((d,i)=>d.classList.toggle('on',i===k));$('.dots').style.color=k===2?'#8a2f14':'#f4e8d3'};
 if(SW){const cp3=gsap.utils.clamp(0,3),cp1=gsap.utils.clamp(-1,1),tr=$('.trk'),P=pn.map(p=>[p.querySelector('img'),p.querySelector('.nm')]),hint=$('.swh');let q=0;tr.tabIndex=0;
- const upd=()=>{q=0;const W=tr.clientWidth,at=tr.scrollLeft/W;dot(cp3(Math.round(at)));if(at>.3)hint.classList.add('off');if(calm)return;
+ const upd=()=>{q=0;const W=tr.clientWidth,at=favAt=tr.scrollLeft/W;dot(cp3(Math.round(at)));if(at>.3)hint.classList.add('off');if(calm)return;
   P.forEach(([im,n],i)=>{const d=cp1(i-at);im.style.transform=`translate3d(${55*d}%,0,0) rotate(${(d>0?16:14)*d}deg)`;n.style.transform=d>0?`translate3d(${-26*d}%,0,0)`:''})};
  const ask=()=>{q||(q=requestAnimationFrame(upd))};tr.addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);upd();
  // mouse: drag does the same as a finger
@@ -289,7 +289,7 @@ if(SW){const cp3=gsap.utils.clamp(0,3),cp1=gsap.utils.clamp(-1,1),tr=$('.trk'),P
  const end=e=>{if(sx===null)return;const W=tr.clientWidth,m=sx-e.clientX,from=Math.round(sl/W),to=cp3(from+(Math.abs(m)>W*.12?Math.sign(m):0));sx=null;const o={x:tr.scrollLeft};gsap.to(o,{x:to*W,duration:.55,ease:'power3.out',onUpdate:()=>{tr.scrollLeft=o.x},onComplete:()=>tr.classList.remove('drag')})};
  addEventListener('pointerup',end);addEventListener('pointercancel',end);
 }else{
-const h=gsap.to('.trk',{xPercent:-75,ease:'none',scrollTrigger:{trigger:'.favw',start:'top top',end:'bottom bottom',scrub:SCR,onUpdate:s=>{dot(Math.min(3,Math.round(s.progress*3)))}}});dt[0].classList.add('on');
+const h=gsap.to('.trk',{xPercent:-75,ease:'none',scrollTrigger:{trigger:'.favw',start:'top top',end:'bottom bottom',scrub:SCR,onUpdate:s=>{favAt=s.progress*3;dot(Math.min(3,Math.round(favAt)))}}});dt[0].classList.add('on');
 pn.forEach((p,i)=>{const im=p.querySelector('img'),n=p.querySelector('.nm'),q=p.querySelector('p');
  if(i){gsap.fromTo(im,{xPercent:55,rotation:16},{xPercent:0,rotation:0,ease:'none',scrollTrigger:{trigger:p,containerAnimation:h,start:'left right',end:'left left',scrub:true}});
  gsap.fromTo(n,{xPercent:-26},{xPercent:0,ease:'none',scrollTrigger:{trigger:p,containerAnimation:h,start:'left right',end:'left left',scrub:true}})}
@@ -302,11 +302,12 @@ if(!calm){$$('.row').forEach(r=>{const g=gsap.timeline({scrollTrigger:{trigger:r
  gsap.from('.vg>div',{y:60,opacity:0,duration:1.1,stagger:.12,ease:'power3.out',scrollTrigger:{trigger:'.vg',start:'top 84%'}});
  gsap.from('.wm svg',{yPercent:30,opacity:0,duration:1.3,ease:'power3.out',scrollTrigger:{trigger:'.wm',start:'top 88%'}})}
 // ---- nav
-const nav=$('nav'),fz=$('.fries'),film_=$('.film'),fav=$('.fav');let ly=0,fH=1,vA=0,vB=0,zA=0,zB=0;const meas=()=>{const y=scrollY,a=fav.parentNode.getBoundingClientRect(),b=fz.getBoundingClientRect();fH=film_.offsetHeight;vA=a.top+y;vB=a.bottom+y;zA=b.top+y;zB=b.bottom+y};ScrollTrigger.addEventListener('refresh',meas);
-const onS=()=>{const y=scrollY,p=y/(fH-innerHeight)*100,after=y>fH-60;if(y===onS.y&&onS.n>3)return;onS.n=y===onS.y?(onS.n||0)+1:0;onS.y=y;
+const nav=$('nav'),fz=$('.fries'),film_=$('.film'),fav=$('.fav');let fH=1,vA=0,vB=0,zA=0,zB=0;const meas=()=>{const y=scrollY,a=fav.parentNode.getBoundingClientRect(),b=fz.getBoundingClientRect();fH=film_.offsetHeight;vA=a.top+y;vB=a.bottom+y;zA=b.top+y;zB=b.bottom+y};ScrollTrigger.addEventListener('refresh',meas);
+const onS=()=>{const y=scrollY,p=y/(fH-innerHeight)*100,after=y>fH-60;if(y===onS.y&&favAt===onS.a)return;onS.y=y;onS.a=favAt;
  const inFz=y>zA-60&&y<zB-60,inFav=y>vA-60&&y<vB-60;
- nav.classList.toggle('bg',after&&!inFav&&!inFz&&y>fH);nav.classList.toggle('lt',(p>22.4&&p<66)||(inFav&&!dt[2].classList.contains('on'))||inFz);
- if(after)nav.classList.toggle('up',inFav||y>ly);else nav.classList.remove('up');ly=y};
+ nav.classList.toggle('bg',after&&!inFav&&!inFz&&y>fH);nav.classList.toggle('lt',(p>22.4&&p<66)||inFav||inFz);
+ // the logo and the links each take the colour that suits the panel under them
+ nav.classList.toggle('d1',inFav&&Math.floor(favAt+.09)===2);nav.classList.toggle('d2',inFav&&Math.floor(favAt+.82)===2)};
 // ---- smooth scroll
 let lenis=null;if(!calm){lenis=new Lenis({lerp:.085,wheelMultiplier:.9});lenis.on('scroll',ScrollTrigger.update);lenis.stop();gsap.ticker.lagSmoothing(0)}
 $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=a.hash==='#top'?0:$(a.hash);lenis?lenis.scrollTo(t,{duration:1.8,easing:t=>1-Math.pow(1-t,4)}):t?t.scrollIntoView():scrollTo(0,0)}));
